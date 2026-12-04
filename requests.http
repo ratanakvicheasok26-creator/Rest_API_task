@@ -1,0 +1,70 @@
+
+@baseUrl = http://localhost:3000/api/tasks
+
+### Get all tasks
+GET {{baseUrl}}
+
+### Get one task
+GET {{baseUrl}}/2
+
+### Get a task that doesn't exist (expect 404)
+GET {{baseUrl}}/99
+
+### Create a task (expect 201)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "text": "Learn REST"
+}
+### Update a task
+PATCH {{baseUrl}}/2
+Content-Type: application/json
+
+{
+    "completed" : true
+}
+
+### Change task 4 text 
+PATCH {{baseUrl}}/1
+Content-Type: application/json
+
+{
+    "text" : "Play Game"
+}
+
+### Delete task 2 (expect 204)
+DELETE {{baseUrl}}/2
+
+### Weakness 1: create with no text
+POST {{baseUrl}}
+Content-Type: application/json
+{}
+### Invalid id (expect 400)
+GET {{baseUrl}}/abc
+### Wrong type for complete (expect400)
+PATCH  {{baseUrl}}/3
+Content-Type: application/json
+
+{
+    "completed" : false
+}
+
+### Nothing to update (expect 400)
+PATCH {{baseUrl}}/3
+Content-Type: application/json
+
+{}
+
+### SQL injection attempt (should be saved as harmless text)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+"text": "Robert'); DROP TABLE tasks;--"
+}
+### Hello demo
+GET http://localhost:3000/api/hello/Priya?shout=yes
+
+### Unknown route
+GET http://localhost:3000/api/nothing
