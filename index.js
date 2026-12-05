@@ -133,7 +133,7 @@ app.delete('/api/tasks/:id',(req, res) => {
     if(id === null){
         return req.status(400).json({error : 'Your Id not valid'})
     }
-    const result = db.prepare('DELELTE FROM tasks WHERE id = ?').run(id)
+    const result = db.prepare('DELETE FROM tasks WHERE id = ?').run(id)
     const row = findTask(id)
     if(!result){
         return res.status(404).json({error :`Task ${id} not found`})
@@ -141,7 +141,7 @@ app.delete('/api/tasks/:id',(req, res) => {
     }
     
     res.status(204).send()
-    res.json(`deleted ${row}`)
+    
     
 })
 

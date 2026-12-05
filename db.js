@@ -1,4 +1,6 @@
+// call DatabaseSync from node:sqlite that a node.js's built-in Sqllite
 const {DatabaseSync} = require('node:sqlite')
+//path is a built-in Node.js module that helps you work with file and folder paths.
 const path = require('node:path')
 
 // Open (or create) the database file  to this file

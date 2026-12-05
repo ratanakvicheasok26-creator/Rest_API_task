@@ -15,10 +15,10 @@ POST {{baseUrl}}
 Content-Type: application/json
 
 {
-  "text": "Learn REST"
+  "text": "Learn API"
 }
 ### Update a task
-PATCH {{baseUrl}}/2
+PATCH {{baseUrl}}/3
 Content-Type: application/json
 
 {
@@ -34,7 +34,7 @@ Content-Type: application/json
 }
 
 ### Delete task 2 (expect 204)
-DELETE {{baseUrl}}/2
+DELETE {{baseUrl}}/3
 
 ### Weakness 1: create with no text
 POST {{baseUrl}}
