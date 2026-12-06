@@ -4,57 +4,16 @@ const db = require('./db')
 const app = express();
 const PORT = 3000;
 
-// Middleware 
+// Middleware (runs on every request, in this order)
+//1.log every rquest
+
 app.use((req, res, next) =>{
     console.log(`${new Date().toLocaleString()} ${req.method} ${req.url}` )
-    next()
+    next();
+});
 
-})
-app.use(express.json())
-
-// Data(in memory for now)
-// let tasks = [
-//     {id:1, text:'Build the todo-app', completed: false},
-//     {id:2, text: 'Play video game', completed : false},
-//     {id:3, text: 'Reading Book', completed : true}
-// ]
-
-// let nextID = 4;
-
-// Helplers
-// For validate whether that id is integer, if not return null.
-function parseID(value){
-    const id = Number(value)
-    return Number.isInteger(id) && id > 0 ?  id : null;
-
-}
-// For validate whether user add text, if add without they add with string or type '' and more than 200, 
-// it error. if not it return null it mean that fine. 
-function validateText(text){
-    if(typeof text !== 'string' || text.trim() === ''){
-        return 'Task text is require, Please write the text'
-    }
-    if(text.trim().length > 200){
-        return 'Task text must 200 or fewer'
-    }
-    return null;
-}
-//Convert the database row into the JSON shape the frontend expect.
-function toTask(row){
-    return {
-        id : row.id,
-        text : row.text,
-        completed : row.completed === 1,
-        createdAt : row.created_at
-    }
-
-}
-function findTask(id){
-    return db.prepare('SELECT * FROM tasks WHERE id = ?').get(id)
-
-}
-
-
+//2.Read JSON request bodies into req.body
+app.use(express.json());
 // routes, Routes is for define what happend when the use visit to that URL like http://localhost:3000/api/hello:name
 app.get('/',(req, res) =>{
     res.send('Task API is running. Try Get /api/tasks (Homepage)')
@@ -150,14 +109,15 @@ app.delete('/api/tasks/:id',(req, res) => {
 app.use((req, res) =>{
     res.status(404).json({error: `Cannot ${req.method} ${req.url}`})
 })
+//Error handler(must have 4 parameters)
 
-// app.use((err,req,res,next) =>{
-//     if (err.type === 'entity.parse.failed'){
-//         res.status(400).json({error : 'Request body is not valid json'})
-//     }
-//     console.error(err) 
-//     res.status(400).json({error: 'Something went wrong on the server'})
-// })
+app.use((err,req,res,next) =>{
+    if (err.type === 'entity.parse.failed'){
+        res.status(400).json({error : 'Request body is not valid json'})
+    }
+    console.error(err) 
+    res.status(400).json({error: 'Something went wrong on the server'})
+})
 
 app.listen(PORT, (error) =>{
     if(error){
