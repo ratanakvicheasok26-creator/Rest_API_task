@@ -40,32 +40,36 @@ function findTask(id){
 // Routes
 router.get('/', (req, res) => {
     const {completed} = req.query;
+    let rows;
+    if(completed === undefined){
+        rows = db.prepare('SELECT * FROM tasks ORDER BY id').all()
+    }
+    else if(completed === 'true' || completed === 'false'){
+        rows = db.prepare('SELECT * FROM tasks WHERE completed = ? ORDER BY id').all(completed === 'true' ? 1 : 0)
+    }  
+    else{
+        return res.status(400).json({error : 'completed must be true or false'})
+    }
+    res.json(rows.map(toTask))
 })
 
-let row;
-if(completed === undefined){
-    row = db.prepare('SELECT * FROM tasks ORDER BY id').all()
-}
-else if(completed === true || complete === false){
-    row = db.prepare('SELECT * FROM tasks ORDER BY ID').all(completed === 'true' ? 1 : 0)
-}
-else{
-    res.status(400).json({error : 'complete must be true or false'})
-}
-res.json(row.map(toTask))
+
 //Read One : GET /api/tasks/:id
 router.get('/:id',(req, res) =>{
     const id = parseID(req.params.id)
     if(id === null){
-        return res.status(400).json({error : `Task ${id} not found`})
+        return res.status(400).json({error : `Task id must be integer`})
     }
     const row = findTask(id)
-    req.json(toTask(row))
+    if(!row){
+        return res.status(404).json({error : `Task ${id} not found`})
+    }
+    res.json(toTask(row))
 })
 
 //Create : Post /api/tasks body {text : ''}
 router.post('/', (req, res) =>{
-    const text = req?.params.text;
+    const text = req.body?.text;
     const error = validateText(text);
 
     if(error){
@@ -86,10 +90,13 @@ router.patch('/:id', (req, res) =>{
     return res.status(400).json({error : `Task ${id} not found`})
     }
     const row = findTask(id)
+    if (!row) {
+        return res.status(404).json({ error: `Task ${id} not found.` });
+    }
 
     const {text, completed} = req.body ?? {};
 
-    if(text !== undefined && completed !== undefined){
+    if(text === undefined && completed === undefined){
         return res.status(400).json({error : 'define text and complte'})
     }
     if(text !== undefined){
@@ -98,13 +105,13 @@ router.patch('/:id', (req, res) =>{
            return res.status(400).json(error)
         }
     }
-    if(completed !== undefined && completed !== 'boolean'){
+    if(completed !== undefined && typeof completed !== 'boolean'){
 
-        return res.status(400).json({error : 'complete must be boolean'})
+        return res.status(400).json({error : 'completed must be boolean'})
     }
     const newText = text !== undefined ? text.trim() : row.text;
     const newCompleted = completed !== undefined ? (completed ? 1 : 0) : row.completed;
-    db.prepare('UPDATE INTO SET tasks text = ?, completed = ? WHERE id = ?').run(newText, newCompleted, id)
+    db.prepare('UPDATE tasks SET text = ?, completed = ? WHERE id = ?').run(newText, newCompleted, id)
     res.json(toTask(findTask(id)))
 
 
@@ -115,9 +122,9 @@ router.delete('/:id',(req, res) =>{
         return res.status(400).json({error : `Task ${id} not found`})
     }
     
-    const result = db.prepare('DELETE task  WHERE id = ?').run(id)
+    const result = db.prepare('DELETE FROM tasks WHERE id = ?').run(id)
     if(result.changes === 0){
-        return res.status(404).json({ error: `Task ${id} not found.` });
+        return res.status(400).json({ error: `Task ${id} not found.` });
     }
     res.status(204).send();
 

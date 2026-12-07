@@ -2,7 +2,15 @@
 @baseUrl = http://localhost:3000/api/tasks
 
 ### Get all tasks
+GET {{baseUrl}}
+### Get all tasks with aleady completed
 GET {{baseUrl}}?completed=true
+### Get all task with not yet completed
+GET {{baseUrl}}?completed=false
+### Invalid filter (expect 400)
+GET {{baseUrl}}?completed=maybe
+
+
 
 ### Get one task
 GET {{baseUrl}}/2
@@ -18,11 +26,11 @@ Content-Type: application/json
   "text": "Learn API"
 }
 ### Update a task
-PATCH {{baseUrl}}/3
+PATCH {{baseUrl}}/4
 Content-Type: application/json
 
 {
-    "completed" : true
+    "completed" : false
 }
 
 ### Change task 4 text 
@@ -30,15 +38,16 @@ PATCH {{baseUrl}}/1
 Content-Type: application/json
 
 {
-    "text" : "Play Game"
+    "text" : "Meeting"
 }
 
 ### Delete task 2 (expect 204)
-DELETE {{baseUrl}}/3
+DELETE {{baseUrl}}/1
 
 ### Weakness 1: create with no text
 POST {{baseUrl}}
 Content-Type: application/json
+
 {}
 ### Invalid id (expect 400)
 GET {{baseUrl}}/abc
