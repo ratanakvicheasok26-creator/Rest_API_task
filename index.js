@@ -1,7 +1,7 @@
 //Importing Part
 const express = require('express');
 const tasksRouter = require('./routes/tasks')
-const cors = require('cors')
+const path = require('node:path')
 
 
 const app = express();
@@ -15,7 +15,7 @@ app.use((req, res, next) =>{
     next();
 });
 //2.Allow web pages served by Live Server to call this API
-app.use(cors({ origin: ['http://127.0.0.1:5500', 'http://localhost:5500'] }));
+app.use(express.static(path.join(__dirname, 'public')))
 
 //3.Read JSON request bodies into req.body
 app.use(express.json());

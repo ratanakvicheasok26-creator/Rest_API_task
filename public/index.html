@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-do-List</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script src="js/app.js" defer></script>
+    <script src="js/api.js" defer></script>
+</head>
+<body>
+    <main>
+        <h1 class="app">Welcome To Do List Web</h1>
+        <form id="todo-form">
+            <label for="todo-input" class="visually-hidden">New Task</label>
+            <!-- The text condition is write in javascrip -->
+            <input type="text" id="todo-input" placeholder="What do you need to do ?" autocomplete="off">
+            <button class="btn1" type="submit">Add</button>
+
+        </form>
+        <p class="error" id="error-message" aria-live="polite"></p>
+        <div class="filters">
+            <button class="filter-button" type="button" data-filter="all" >All</button>
+            <button class="filter-button" type="button" data-filter="active" >Active</button>
+            <button class="filter-button" type="button" data-filter="complete" >Complete</button>
+        </div>
+        <ul id="todo-list">
+            
+        </ul>
+        <p id="empty-message" class="empty" aria-live="polite">No Task Here yet</p>
+
+        <footer class="app-footer">
+            <span id="todo-count">0 tasks left</span>
+            <button type="button" id="clear-completed">Clear Completed</button>
+
+        </footer>
+    </main>
+</body>
+</html>
