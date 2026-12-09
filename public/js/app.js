@@ -1,3 +1,4 @@
+
 // 1.select elements you need, Connect the js with html
 const form = document.querySelector('#todo-form');
 const input = document.querySelector('#todo-input');
@@ -16,10 +17,26 @@ document.querySelector('#empty-message').classList.add('hidden');
 document.querySelector('#empty-message').classList.remove('hidden');
 document.querySelector('#todo-input').value = 'Typed by JavaScript';
 
+
+
 //event listener, when the user click submit it will send to broswer to see it.
-form.addEventListener('submit',(events) =>{
-    events.preventDefault();
-    console.log('Form Submitted! Input says: ', input.value)
+form.addEventListener('submit',async (event) =>{
+    event.preventDefault()
+
+    const text = input.value.trim()
+
+    if(text === ''){
+        errorMessage.textContent = 'Please type a task first'
+        return;
+    }
+    errorMessage.textContent=''
+    const added = await added;
+    if(added){
+        input.value = ''
+    }
+
+    input.focus()
+
 });
 
 //Validate the event listener
@@ -55,14 +72,43 @@ input.addEventListener('input', (events) =>{
 })
 
 //Function
-function addTodo(text){
-    const newTodo = {
-        id : Date.now(),
-        text : text,
-        complete : false
-    };
-    todos.push(newTodo)
-    update();
+function showError(error){
+    console.error(error)
+    if(error instanceof TypeError){
+        errorMessage.textContent = 'Could not reach the server. Is it running?';
+    }
+    else{
+        errorMessage.textContent = error.message
+    }
+
+}
+async function loadTodos(){
+    try{
+        todos = await apiRequest('/tasks')
+        render();
+    }
+    catch(error){
+        showError(error)
+
+    }
+}
+async function addTodo(text){
+    try{
+        const newTodo = await apiRequest('/tasks', {
+            method : 'POST',
+            body : {
+             text : text
+            }
+        })
+
+    todos.push(newTodo);
+    render();
+    return true;
+    }
+    catch(error){
+        showError(error)
+        return false;
+    }
 }
 
 //The solution: event delegation.
@@ -74,16 +120,45 @@ list.addEventListener('click',
 );
 
 //Write the two state functions.
-function toggleTodo(id){
-    const todo = todos.find((todo) =>todo.id === id );
-    todo.complete = !todo.complete;  //flip to from true false, to false to true. 
-    update();
+async function toggleTodo(id){
+    const todo = todos.find((todo) => todo.id === id)
+    try{
+        const updated = await apiRequest(`/tasks/${id}`, {
+            method : 'PATCH',
+            body:{completed : !todo.completed}
+        });
+        todos = todos.map((t) => t.id === id ? updated : t)
+
+    }
+    catch(error){
+        showError(error)
+    }
+    render()
 
 }
 
-function deleteTodo(id){
-    todos = todos.filter((todo) => todo.id !== id)
-    update();
+async function deleteTodo(id){
+    try{
+        await apiRequest(`/tasks/${id}`, {method : 'DELETE'})
+        todos = todos.filter((t) => t.id !== id)
+        render()
+    }
+    catch(error){
+        showError(error)
+    }
+
+}
+async function clearcompleted() {
+    const completed = todos.filter((t) => t.completed)
+    try{
+        await Promise.all(
+            completed.map((t) => apiRequest(`/tasks/${t.id}`, {method : 'DELETE'}))
+        )
+    }
+    catch(error){
+        showError(error)
+    }
+    await loadTodos();
 }
 
 list.addEventListener('click', 
@@ -96,6 +171,7 @@ list.addEventListener('click',
         if (events.target.classList.contains('toggle')){
             toggleTodo(id);
         }
+
         else if(events.target.classList.contains    ('delete-btn')){
             deleteTodo(id);
 
@@ -105,14 +181,7 @@ list.addEventListener('click',
 );
 
 //Saving tasks with localStorage
-
-localStorage.setItem('name', 'Vichea'); //add data
-localStorage.getItem('name'); // read data
-localStorage.removeItem('name'); // remove data
-localStorage.getItem('name') // read data
-
-// This is the output of localStorage saving:
-
+// // This is the output of localStorage saving:
 // localStorage.setItem('name', 'Vichea')
 // undefined
 // localStorage.getItem('name')
@@ -121,10 +190,6 @@ localStorage.getItem('name') // read data
 // undefined
 // localStorage.getItem('name')
 // null
-
-localStorage.setItem('test',[{text : 'buy the book'}])
-localStorage.getItem('test')
-
 //Output: It mean that we cannot store the data in the list directly, we need to store in JSON file that is a text for communicate with backAPI
 // localStorage.setItem('test', [{text:'buy the book'}])
 // undefined
@@ -135,65 +200,35 @@ const data = [
     {
         id : 1,
         text :'Buy Pen',
-        complete: false
+        completed: false
     },
     {
         id : 2,
         text :'Buy Pencil',
-        complete: true
+        completed: true
     },
 ]
 
 const asText = JSON.stringify(data) //convert from array -> string
-console.log(asText); //[{"id":1,"text":"Buy Pen","complete":false},{"id":2,"text":"Buy Pencil","complete":true}]
+console.log(asText); //[{"id":1,"text":"Buy Pen","completed":false},{"id":2,"text":"Buy Pencil","completed":true}]
 
 const backAgain = JSON.parse(asText) //convert from string -> array
 console.log(backAgain[0].text)//Buy Pen
 
-//State; Store the function in an Array
-const  STORING_KEY = 'todo-app-task';
-
-let todos = loadTodos();
-
-
-
-function savingTodo(){
-    localStorage.setItem(STORING_KEY,JSON.stringify(todos));
-}
-
-function loadTodos(){
-    const saved = localStorage.getItem(STORING_KEY);
-    if(saved === null){
-        return []; //display nothing saved yet
-    }
-    try{
-        return JSON.parse(saved)
-    }
-    catch{
-        console.error('Saved data was damaged, strating fresh.', error);
-        return [];
-    }
-
-}
-
-function update() {
-savingTodo();
-render();
-}
+//State
+let todos = []
 
 //Add the filter to the state.
 let currentFilter = 'all'
 
 function getVisilbeTodo(){
     if(currentFilter === 'active'){
-        return todos.filter((todo) => (!todo.complete))
+        return todos.filter((todo) => (!todo.completed))
     }
-    if(currentFilter === 'complete'){
-        return todos.filter((todo) => (todo.complete))
+    if(currentFilter === 'completed'){
+        return todos.filter((todo) => (todo.completed))
     }
     return todos;
-
-
 }
 
 function render(){
@@ -210,7 +245,7 @@ function render(){
         const checkbox = document.createElement('input');
         checkbox.className = 'toggle';
         checkbox.type = 'checkbox';
-        checkbox.checked = todo.complete;
+        checkbox.checked = todo.completed;
         checkbox.setAttribute('aria-label', `Mark "${todo.text}" as done`);
 
         const span = document.createElement('span');
@@ -222,7 +257,7 @@ function render(){
         deleteButton.type = 'button';
         deleteButton.textContent = 'Delete';
 
-        if(todo.complete) {
+        if(todo.completed) {
             li.classList.add('completed')
         }
 
@@ -235,16 +270,16 @@ function render(){
 
     )
         //Count the remaind task
-        const remaining = todos.filter((todo) => !todo.complete).length;
+        const remaining = todos.filter((todo) => !todo.completed).length;
         const word = remaining === 1 ? 'task' : 'tasks';
         countText.textContent = `${remaining} ${word} left`;
 
         // Empty message: show it only when nothing is visible
         emptyMessage.classList.toggle('hidden', visibleTodo.length > 0);
 
-        // Clear button : show it only when there are complete task 
-        const hasComplete = todos.some((todo) => (todo.complete))
-        clearButton.classList.toggle('hidden', !hasComplete)
+        // Clear button : show it only when there are completed task 
+        const hascompleted = todos.some((todo) => (todo.completed))
+        clearButton.classList.toggle('hidden', !hascompleted)
 
        
     
@@ -261,11 +296,9 @@ filterButtons.forEach((button) => {
     });
 });
 
-function clearCompleted() {
-    todos = todos.filter((todo) => !todo.complete);
-    update();
-}
 
-clearButton.addEventListener('click', clearCompleted)
 
+clearButton.addEventListener('click', clearcompleted)
+//5. Start the app
 render();
+loadTodos();

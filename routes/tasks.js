@@ -18,7 +18,7 @@ function validateText(text){
         return 'Task text is require, Please write the text'
     }
     if(text.trim().length > 200){
-        return 'Task text must 200 or fewer'
+        return 'Task text must 200 or fewer';
     }
     return null;
 }
@@ -73,7 +73,7 @@ router.post('/', (req, res) =>{
     const error = validateText(text);
 
     if(error){
-        return res.status(400).json(error)
+        return res.status(400).json({error})
     }
 
     const result  = db.prepare('INSERT INTO tasks (text) VALUES (?)').run(text.trim());
@@ -102,7 +102,7 @@ router.patch('/:id', (req, res) =>{
     if(text !== undefined){
         const error = validateText(text)
         if(error){
-           return res.status(400).json(error)
+           return res.status(400).json({error})
         }
     }
     if(completed !== undefined && typeof completed !== 'boolean'){

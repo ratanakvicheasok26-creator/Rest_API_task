@@ -20,9 +20,8 @@ async function apiRequest (path, options = {}){
         error.status = response.status
         throw error;
     }
+    
     return data;
-
-
 }
 
 
