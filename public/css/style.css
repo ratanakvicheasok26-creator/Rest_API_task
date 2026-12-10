@@ -76,8 +76,8 @@ button{
     
 }
 .filter-button.active{
-    background: var(--color-primary);
-    color: #33c100;
+    background: var(--color-text);
+    color: #000000;
     border-color:var(--color-primary);
 
 }

@@ -9,25 +9,32 @@ const path = require('node:path')
 // we open it for acces for write or read data in that tasks.db
 const db = new DatabaseSync(path.join(__dirname, 'tasks.db'))
 
+// Make SQLite enforce the FORIEGN KEY rule below
+db.exec('PRAGMA foreign_keys = ON')
 // Create the table the first time the app runs
 db.exec(`
+    CREATE TABLE IF NOT EXISTS users(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
     CREATE TABLE IF NOT EXISTS tasks(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         text TEXT NOT NULL, 
         completed INTEGER NOT NULL DEFAULT 0,
-        create_at TEXT CURRENT_TIMESTAMP
-    )
+        create_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    
 `)
 
-// Add sample task if the table is empty
-const {count} = db.prepare('SELECT COUNT(*) AS count FROM tasks').get();
-
-if(count === 0){
-    const insert = db.prepare('INSERT INTO tasks(text, completed) VALUES (?, ?)');
-    insert.run('build the portforlio page', 1);
-    insert.run('play gta6',0);
-    insert.run('reading book', 0);
-    console.log('Database created with 3 sample tasks')
+// A tasks.db left over from Exercise 4 has a tasks table without user_id.
+// CREATE TABLE IF NOT EXISTS does not change an existing table, so check for it.
+const tasksColumn = db.prepare('PRAGMA table_info(tasks)').all().map((column) => column.name)
+if(!tasksColumn.includes('user_id')){
+    console.error('tasks.db is from Exercise 4 (no user_id column). Stop the server, delete tasks.db, then start again')
+    process.exit(1)
 }
 
 module.exports = db;

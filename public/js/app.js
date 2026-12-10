@@ -15,7 +15,7 @@ document.querySelector('#todo-count').textContent = '0 tesk left';
 document.querySelector('#error-message').textContent = 'This is an error';
 document.querySelector('#empty-message').classList.add('hidden');
 document.querySelector('#empty-message').classList.remove('hidden');
-document.querySelector('#todo-input').value = 'Typed by JavaScript';
+document.querySelector('#todo-input').value = '';
 
 
 
@@ -281,10 +281,6 @@ function render(){
         const hascompleted = todos.some((todo) => (todo.completed))
         clearButton.classList.toggle('hidden', !hascompleted)
 
-       
-    
-
-
 }
 
 filterButtons.forEach((button) => {
@@ -295,8 +291,6 @@ filterButtons.forEach((button) => {
     render();
     });
 });
-
-
 
 clearButton.addEventListener('click', clearcompleted)
 //5. Start the app
